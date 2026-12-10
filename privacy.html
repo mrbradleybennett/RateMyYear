@@ -23,6 +23,20 @@ h2{font-family:var(--display);font-weight:400;font-size:22px;margin:30px 0 6px}
 li{margin:6px 0}
 .muted{color:var(--muted)}
 </style>
+<!-- Meta Pixel -->
+<script id="meta-pixel">
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','2340406376532299');
+fbq('track','PageView');
+window.rmyTrack=function(e,p){try{fbq('track',e,p||{})}catch(x){}};
+window.rmyTrackCustom=function(e,p){try{fbq('trackCustom',e,p||{})}catch(x){}};
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=2340406376532299&amp;ev=PageView&amp;noscript=1"></noscript>
+<!-- End Meta Pixel -->
 </head>
 <body>
 <div class="wrap">
@@ -34,7 +48,7 @@ li{margin:6px 0}
     <h2>Reviewing on your own</h2>
     <ul>
       <li>Your answers are kept on your device (in your browser) so you can come back to them.</li>
-      <li>Nothing is sent anywhere unless you share your report card or invite people to rate you.</li>
+      <li>Your answers aren't sent anywhere unless you share your report card or invite people to rate you.</li>
     </ul>
 
     <h2>Crews and invite links</h2>
@@ -51,6 +65,13 @@ li{margin:6px 0}
       <li>We keep a simple count of shares (how it was shared and the grade), not who you sent it to.</li>
     </ul>
 
+    <h2>Advertising and measurement</h2>
+    <ul>
+      <li>We use the Meta Pixel (from Facebook and Instagram) to measure how well our ads work and to show our ads to people who might like Rate My Year.</li>
+      <li>It records that you visited and simple actions such as finishing a review, setting up a crew or sharing. It never receives your answers, scores or anyone's names.</li>
+      <li>Meta may use cookies and combine this with what it knows about you, under <a href="https://www.facebook.com/privacy/policy/">Meta's privacy policy</a>. You can control ads from Meta in your <a href="https://accountscenter.facebook.com/ad_preferences">Facebook ad preferences</a>, or block cookies in your browser.</li>
+    </ul>
+
     <h2>Signing in</h2>
     <ul>
       <li>Only crew admins sign in, with Google. We store your name and email so you can manage your crew.</li>
@@ -59,7 +80,7 @@ li{margin:6px 0}
 
     <h2>What we don't do</h2>
     <ul>
-      <li>We don't sell your data or show ads.</li>
+      <li>We don't sell your data or show ads on this site.</li>
       <li>We don't ask for phone numbers or contact lists.</li>
     </ul>
 

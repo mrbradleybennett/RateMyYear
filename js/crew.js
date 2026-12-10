@@ -317,7 +317,7 @@ function viewLobby(msg=""){
       const id=rid(10), myId=rid(10), b=writeBatch(db);
       b.set(doc(db,"crews",id),{name,slug,type:ctype,showBoard:true,...(pw?{passHash:passHash(slug,pw)}:{}),ownerUid:user.uid,ownerEmail:user.email||"",adminUids:[user.uid],joinCode:rid(8),members:[{id:myId,name:myName,type:CREW_TYPES[ctype].member}],createdAt:Date.now()});
       b.set(doc(db,"crewNames",slug),{crewId:id,name,slug});
-      try{await b.commit()}
+      try{await b.commit();window.rmyTrack&&rmyTrack("Lead")}
       catch(x){
         $("createGo").disabled=false;
         if(x&&x.code==="permission-denied") return famErr(ctype==="partner"?"Couldn't create the crew right now. Please try again in a moment.":"Couldn't create the crew right now. Please try again in a moment.");
@@ -426,6 +426,7 @@ function viewJoin(msg=""){
     $("jgo").disabled=true;
     try{
       await setDoc(doc(db,"crews",pickId,"joins",user.uid),{pass:passHash(pickSlug,pw),name:user.displayName||"",at:Date.now()});
+      window.rmyTrackCustom&&rmyTrackCustom("JoinCrew");
       try{await rememberCrew(pickId,pickName)}catch(e){}
       if(JOIN){saveLS(pickId);body.innerHTML=`<p class="muted">You're in! Opening ${esc(pickName)}…</p>`;location.href=REVIEW_PATH;return}
       openCrew(pickId);
@@ -441,6 +442,7 @@ async function joinCrew(inv){
   const linkText=`${location.origin}${REVIEW_PATH}?crew=${inv.crew}&code=${inv.code}`;
   try{
     await setDoc(doc(db,"crews",inv.crew,"joins",user.uid),{code:inv.code,name:user.displayName||"",at:Date.now()});
+    window.rmyTrackCustom&&rmyTrackCustom("JoinCrew");
   }catch(x){
     invite=null; history.replaceState(null,"",location.pathname);
     viewLobby(x&&x.code==="permission-denied"?"That invite link isn't valid any more. Ask your crew admin for a new one.":errText(x));
@@ -1299,6 +1301,7 @@ $("doneBtn").addEventListener("click",async()=>{
     catch(x){toast(`Saved on this device. Couldn't set up your crew yet: ${errText(x)}`,6000)}
   }
   else if(target&&me){if(!(await saveReview())){b.disabled=false;return}revealed=true}
+  window.rmyTrack&&rmyTrack("CompleteRegistration");
   b.disabled=false; render();
   setTimeout(()=>document.querySelector(".report").scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}),50);
 });
@@ -1416,6 +1419,7 @@ if(REVIEW_PAGE){
   };
   const say2=(m,err)=>{note.textContent=m;note.className=err?"err":"muted"};
   async function record(channel,extra){
+    window.rmyTrackCustom&&rmyTrackCustom("ShareResults",{channel});
     try{
       if(!auth) return;
       if(!auth.currentUser) await withTimeout(signInAnonymously(auth),10000,"Signing in");
@@ -1474,6 +1478,7 @@ function inviteText(kind){
   return `${nm} wants to know how they've gone this year. Rate ${nm} in about 5 minutes, then rate yourself and see how you compare:`;
 }
 async function recordShare(channel){
+  window.rmyTrackCustom&&rmyTrackCustom(channel==="nudge"?"NudgeSent":"InviteSent",{channel});
   try{ if(db&&user) await addDoc(collection(db,"shares"),{uid:user.uid,channel,crewId:crewId||"",type:(crew&&crew.type)||"",at:Date.now()}) }catch(x){console.warn("share not recorded",x)}
 }
 /* Send the invite link from the phone's share sheet (WhatsApp, Messages, email…), or WhatsApp where that isn't available. */
