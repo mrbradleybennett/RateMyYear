@@ -1209,7 +1209,7 @@ async function saveReview(){
       }
       else await setDoc(doc(db,"crews",crewId,"reviews",rid0),{member:target.id,reviewer:me,reviewerUid:user.uid,...r,boardKey:(reviews().find(z=>z.id===rid0)||{}).boardKey||rid(16)});
     }
-    savedSig=sig(); ok=true; await markDone(crewId,me,target.id);
+    savedSig=sig(); ok=true; window.rmyTrack&&rmyTrack("CompleteRegistration"); await markDone(crewId,me,target.id);
     toast(`Saved. ${target.name}'s results are updated.`);
   }catch(x){toast(errText(x),6000)}
   saveBtn.disabled=false; nextBtn.disabled=false; render();
@@ -1220,7 +1220,7 @@ nextBtn.addEventListener("click",async()=>{
   /* No crew: the review is already kept on this device, so start a new one for someone else. */
   if(!crew){
     const nm=$("name"),wp=$("whoPick");if(nm&&state.who!=="me")nm.dispatchEvent(new Event("change"));
-    nextBtn.disabled=true;
+    nextBtn.disabled=true;window.rmyTrack&&rmyTrack("CompleteRegistration");
     try{const g=await soloToCrew();if(g){const who=state.name;clearReview();try{sessionStorage.setItem("rmy-flash",`Saved. Your ${CREW_TYPES[g.type].crew} is set up${who?` with ${who}`:""}. Pick who to rate next.`)}catch(e){}location.href=REVIEW_PATH;return}}
     catch(x){toast(`Saved on this device. Couldn't set up your crew yet: ${errText(x)}`,6000)}
     nextBtn.disabled=false;
@@ -1296,12 +1296,11 @@ $("doneBtn").addEventListener("click",async()=>{
   const b=$("doneBtn"); b.disabled=true;
   if(pendingName()&&!(await adoptPending())){b.disabled=false;return}
   if(!crew){
-    state.revealed=true;save();
+    state.revealed=true;save();window.rmyTrack&&rmyTrack("CompleteRegistration");
     try{const g=await soloToCrew();if(g){openCrew(g.id);toast(`Saved. Your ${CREW_TYPES[g.type].crew} is set up with everyone you've rated. Invite people at the end of your report card.`,6000,false)}}
     catch(x){toast(`Saved on this device. Couldn't set up your crew yet: ${errText(x)}`,6000)}
   }
   else if(target&&me){if(!(await saveReview())){b.disabled=false;return}revealed=true}
-  window.rmyTrack&&rmyTrack("CompleteRegistration");
   b.disabled=false; render();
   setTimeout(()=>document.querySelector(".report").scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}),50);
 });
