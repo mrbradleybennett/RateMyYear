@@ -1030,8 +1030,9 @@ function startReview(id,quiet){
   target={id,name:memberName(id)};
   // this device's review, or else the latest one this person saved on another device
   const existing=reviews().filter(r=>r.member===id&&byMe(r)).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0))[0];
-  /* Answers on screen only carry over to the same person: your own review to "yourself", or a review of Mum to Mum. */
-  const samePerson=id===me?state.who==="me":(state.who!=="me"&&(state.name||"").trim().toLowerCase()===memberName(id).trim().toLowerCase());
+  /* Answers on screen only carry over to the same person: your own review to "yourself", or a review of Mum to Mum.
+     A Couple Check-in is your own rating of the relationship, so it carries over to you too. */
+  const samePerson=id===me?(state.who==="me"||state.who==="partner"):(state.who!=="me"&&(state.name||"").trim().toLowerCase()===memberName(id).trim().toLowerCase());
   const carry=!wasTarget&&!existing&&samePerson&&(Object.keys(state.v).length||Object.keys(state.dk).length)&&setForType(memberType(id))===activeSet();
   state.who=id===me?"me":memberType(id); state.qset=setForType(memberType(id)); state.name=target.name;
   if(carry){useSet(activeSet());CATS.forEach(c=>{if(state.v[c.id+"t"]==null&&!state.dk[c.id+"t"])syncTop(c)})}
