@@ -1799,7 +1799,7 @@ function viewCrewShell(){
     </form>
     <div class="typebox" id="typeBox" hidden></div>
     <label class="typebox boardtoggle" id="boardToggle" hidden><span><input type="checkbox" id="boardOn"> <b>Make leaderboard visible</b></span><span class="muted">On by default: everyone in the crew sees the leaderboard. Untick it to blur the scores out for the crew. You can always see them here under All scores.</span></label>
-    <h3 class="board-h" id="boardTitle" hidden>Who are you reviewing?</h3>
+    <h3 class="board-h" id="boardTitle" hidden>Crew leaderboard</h3>
     <div class="crewscore" id="crewScore" hidden></div>
     <p class="muted" id="boardNote" hidden></p>
     <div class="members" id="memList"></div>
@@ -2067,7 +2067,7 @@ document.querySelectorAll(".ratebar label").forEach(l=>l.addEventListener("click
   location.href=`${REVIEW_PATH}?who=${who}`;
 },true));
 function renderBoard(){
-  const sec=$("boardSec"); if(!sec) return;
+  const sec=$("boardSec"); if(sec) sec.hidden=true; return;   // retired: the leaderboard lives in the crew box (memList)
   if(ADMIN||!crew){sec.hidden=true;return}
   sec.hidden=false;
   const ms=members(), open=boardOpen(), mates=crew.type==="mates";
@@ -2173,15 +2173,15 @@ function refresh(){
     const gv=givenCount(m.id), rc=b.t||0;
     const score=`${open&&b.locked?`<span class="lockline2">🔒</span> `:""}<span class="revcount">Received: ${rc}</span> · <span class="givecount">Given: ${gv}</span>`;
     const nScored=ranked.filter(x=>x.b.v!=null).length, mates=crew.type==="mates";
-    /* Badges by grade: A gets the award (everyone sees it); D "keep an eye on them" and E "support required"
-       are private: only that person and the crew admin see them, so nobody is singled out in front of the crew. */
-    const CT=CREW_TYPES[crewTypeOf(crew.type)], scored=open&&b.v!=null&&g, priv=true;
-    const award=scored&&/^A/.test(g);
-    const lowName=scored&&priv?(/^E/.test(g)?CT.low:/^D/.test(g)?CT.eye:""):"";
-    const bottom=!!lowName;
+    /* Trophies: the top award goes to No 1 and the bottom award to the last person with a score.
+       Everyone sees them while the leaderboard is on. Ties share the trophy; no bottom award until 2+ people have a score. */
+    const CT=CREW_TYPES[crewTypeOf(crew.type)], scored=open&&b.v!=null;
+    const vals=ranked.filter(x=>x.b.v!=null).map(x=>x.b.v), hiV=Math.max(...vals), loV=Math.min(...vals);
+    const award=scored&&!!CT.top&&b.v===hiV;
+    const bottom=scored&&!!CT.low&&vals.length>=2&&loV<hiV&&b.v===loV, lowName=CT.low;
     return `<div class="member board-row${mine?" done":""}${award?" best":""}"${open&&g?` style="--g:${gcol(g)}"`:!open?` style="--g:${gcol(fg)}"`:""}>
       <span class="rank">${rank}</span>${chip}
-      <span class="nm">${esc(m.name)}${m.id===me?' <span class="youbadge">You</span>':""}${award&&CREW_TYPES[crewTypeOf(crew.type)].top?` <span class="award">${CREW_TYPES[crewTypeOf(crew.type)].top}</span>`:""}${bottom?` <span class="award low${/^D/.test(g)?" eye":""}">${lowName}</span>`:""}</span><small class="meta">${score}</small>
+      <span class="nm">${esc(m.name)}${m.id===me?' <span class="youbadge">You</span>':""}${award&&CREW_TYPES[crewTypeOf(crew.type)].top?` <span class="award">${CREW_TYPES[crewTypeOf(crew.type)].top}</span>`:""}${bottom?` <span class="award low">${lowName}</span>`:""}</span><small class="meta">${score}</small>
       <span class="btns">
         <button type="button" data-review="${m.id}"${mine?' class="ghost reviewed" title="Reviewed. Tap to change your review"':""}>${mine?"✓ Reviewed":m.id===me?"Review myself":"Review"}</button>
       </span></div>`}).join("")+(open&&ranked.some(x=>x.b.locked)?`<p class="muted locknote">🔒 Scores show once someone has 2 reviews, so nobody's rating stands out on its own.</p>`:"")
