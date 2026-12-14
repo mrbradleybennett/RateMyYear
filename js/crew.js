@@ -65,7 +65,7 @@ const reviews=()=>Object.values(reviewsById);
 /* One review per reviewer per person: if someone came back on a new device (name freed up) and reviewed again,
    only their latest review counts. */
 const liveReviews=()=>{const best={};reviews().filter(r=>isMember(r.member)&&isMember(r.reviewer)).forEach(r=>{const k=r.reviewer+"|"+r.member;if(!best[k]||(r.savedAt||0)>(best[k].savedAt||0))best[k]=r});return Object.values(best)};
-const fillThey=t=>t.replace(/\{(you|your|yourself|are)\}/g,(_,k)=>P.other[k]).replace(/(^|[.?!]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+const fillThey=t=>t.replace(/\{(you|your|yourself|them|are)\}/g,(_,k)=>P.other[k]).replace(/(^|[.?!]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
 const peopleLine=n=>n===0?"No one has reviewed them yet":`${n} ${n===1?"person has":"people have"} given a review`;
 const dot=v=>v==null?`<span class="muted">–</span>`:`<span class="g-dot" style="--g:${gcol(grade(v))}">${grade(v)}</span>${v.toFixed(1)}`;
 const errText=x=>{
@@ -836,7 +836,7 @@ document.querySelectorAll(".ratebar label").forEach(l=>l.addEventListener("click
   location.href=`${REVIEW_PATH}?who=${who}`;
 },true));
 function renderBoard(){
-  const sec=$("boardSec"); if(sec) sec.hidden=true; return;
+  const sec=$("boardSec"); if(!sec) return;
   if(ADMIN||!crew){sec.hidden=true;return}
   sec.hidden=false;
   const ms=members(), open=boardOpen(), mates=crew.type==="mates";

@@ -1,4 +1,4 @@
-/* Tokens: {you} {your} {yourself} {are} */
+/* Tokens: {you} {your} {yourself} {them} {are} */
 /* Life set: used for Rate Me, Rate My Family and family crew members. */
 const LIFE_CATS=[
  {id:"self",name:"Self Care",line:"How well do {you} look after {yourself}?",lo:"Struggling",hi:"Looks after {yourself}",qs:[
@@ -76,7 +76,7 @@ const MATE_CATS=[
  {id:"reliable",name:"Reliable",line:"How reliable {are} {you}?",lo:"Flaky",hi:"Rock solid",qs:[
   ["Do {you} turn up when {you} say {you} will?","Always pikes","Every time"],
   ["{are} {you} on time?","Always late","Early"],
-  ["Can {your} mates count on {you} in a crisis?","Goes missing","First call"]],
+  ["Can {your} mates count on {them} in a crisis?","Goes missing","First call"]],
   recs:["Stop saying maybe. Give a straight yes or no.","Turn up on time to the next three catch-ups.","Be the mate who answers the 2am call."]},
  {id:"loyal",name:"Loyalty",line:"How loyal {are} {you} to {your} mates?",lo:"Snake",hi:"Ride or die",qs:[
   ["Do {you} have {your} mates' backs when they're not around?","Talks behind backs","Sticks up for them"],
@@ -183,7 +183,7 @@ Object.values(SETS).forEach(s=>s.cats.forEach(c=>{c.group=s.groups.find(g=>g.ids
 const setForType=t=>t==="mate"?"mates":t==="partner"?"partner":"life";
 let CATS=LIFE_CATS, GROUPS=LIFE_GROUPS, curSet="";
 const VERDICTS={A:"Absolute legend of a year.",B:"Solid year. A few things to polish.",C:"Middle of the ladder. Room to climb.",D:"Tough season. Time for a reset.",E:"Rough one. Next year starts now."};
-const P={me:{you:"you",your:"your",yourself:"yourself",are:"are"},other:{you:"they",your:"their",yourself:"themselves",are:"are"}};
+const P={me:{you:"you",your:"your",yourself:"yourself",them:"you",are:"are"},other:{you:"they",your:"their",yourself:"themselves",them:"them",are:"are"}};
 const KEY="eoy-review-2026";
 let state={who:"me",name:"",v:{},dk:{}};
 let firstVisit=true;try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v){state=Object.assign(state,s);firstVisit=false}}catch(e){}
@@ -238,14 +238,14 @@ function syncTop(c){
 const isAnswered=k=>!!state.dk[k]||state.v[k]!=null;
 const progress=()=>{let n=0,t=0;CATS.forEach(c=>c.qs.forEach((_,i)=>{t++;if(isAnswered(c.id+i))n++}));return {n,t}};
 function fill(t){const p=isMe()?P.me:P.other;
-  return t.replace(/\{(you|your|yourself|are)\}/g,(_,k)=>p[k])
+  return t.replace(/\{(you|your|yourself|them|are)\}/g,(_,k)=>p[k])
           .replace(/(^|[.?!]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $m=id=>document.getElementById(id);
 
 /* ---------- category cards ---------- */
-const qHTML=(key,lo,hi)=>`<div class="q" id="q-${key}"><p id="l-${key}"></p><div class="ends" aria-hidden="true"><span id="e-${key}">${hi}</span><span>${lo}</span></div>
-   <div class="gseg" id="r-${key}" role="radiogroup" aria-labelledby="l-${key}">${GSTEPS.map((g,st)=>[g,st]).reverse().map(([g,st])=>`<button type="button" role="radio" aria-checked="false" data-step="${st}" aria-label="${g}${st===0?` (${esc(lo)})`:st===4?` (${esc(hi)})`:""}">${g}</button>`).join("")}</div>
+const qHTML=(key,lo,hi)=>`<div class="q" id="q-${key}"><p id="l-${key}"></p><div class="ends" aria-hidden="true"><span id="e-${key}">${esc(fill(hi))}</span><span id="o-${key}">${esc(fill(lo))}</span></div>
+   <div class="gseg" id="r-${key}" role="radiogroup" aria-labelledby="l-${key}">${GSTEPS.map((g,st)=>[g,st]).reverse().map(([g,st])=>`<button type="button" role="radio" aria-checked="false" data-step="${st}" aria-label="${g}${st===0?` (${esc(fill(lo))})`:st===4?` (${esc(fill(hi))})`:""}">${g}</button>`).join("")}</div>
    <div class="q-ctrl"><button type="button" class="dkchip" id="k-${key}" aria-pressed="false">Don't know</button></div></div>`;
 const host=$m("cats");
 function buildCards(){
@@ -439,8 +439,8 @@ function render(){
 
   const rows=CATS.map((c,ci)=>{
     $m(`l-${c.id}t`).textContent=fill(c.line);
-    $m(`e-${c.id}t`).textContent=fill(c.hi);
-    c.qs.forEach((q,i)=>{$m(`l-${c.id}${i}`).textContent=fill(q[0])});
+    $m(`e-${c.id}t`).textContent=fill(c.hi);$m(`o-${c.id}t`).textContent=fill(c.lo);
+    c.qs.forEach((q,i)=>{$m(`l-${c.id}${i}`).textContent=fill(q[0]);$m(`o-${c.id}${i}`).textContent=fill(q[1]);$m(`e-${c.id}${i}`).textContent=fill(q[2])});
     ["t",0,1,2].forEach(i=>{
       const key=c.id+i, r=$m("r-"+key), dk=!!state.dk[key], v=state.v[key], st=v==null||dk?-1:toStep(v);
       r.querySelectorAll("button").forEach((b,i)=>{const bi=+b.dataset.step,on=bi===st;b.setAttribute("aria-checked",on);b.tabIndex=(st<0?i===0:on)?0:-1;if(on)b.style.setProperty("--gsel",gcol(GSTEPS[bi]));});
