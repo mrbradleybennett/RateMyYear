@@ -2891,7 +2891,8 @@ function paintNext(){
   const guestOwner=isGuest()&&isOwner();
   const key=JSON.stringify([selfDone,waiting.map(m=>m.name),need,guestOwner,partner]); if(box.dataset.k===key) return; box.dataset.k=key;
   const rows=[];
-  if(!selfDone) rows.push(`<div class="nrow"><span><b>Next:</b> ${partner?"add your side of the check-in.":"rate yourself, so you can see how you compare."}</span><button type="button" data-next="self">${partner?"Start":"Rate myself"}</button></div>`);
+  /* Rating yourself: the "Review myself" button on your own row does it, so this line just points there (Couple Check-in keeps its Start button). */
+  if(!selfDone) rows.push(partner?`<div class="nrow"><span><b>Next:</b> add your side of the check-in.</span><button type="button" data-next="self">Start</button></div>`:`<div class="nrow"><span><b>Next:</b> tap <b>Review myself</b> on your row above, so you can see how you compare.</span></div>`);
   else if(need) rows.push(`<div class="nrow"><span>🔒 Your crew score unlocks after <b>${need} more review${need===1?"":"s"}</b> of you.</span></div>`);
   if(partner&&!waiting.length&&members().length>=2) rows.push(`<div class="nrow"><span>${selfDone?"You've both had your say. Your report card shows how your views compare.":"Your partner is in. Add your side to compare."}</span>${selfDone?`<button type="button" class="ghost sm" data-next="self">See our report</button>`:""}</div>`);
   else rows.push(`<div class="nrow"><span>${waiting.length?`Waiting on <b>${waiting.map(m=>esc(m.name)).join(", ")}</b>`:partner?"Send your partner the link so they can add their side.":"The more people who rate you, the clearer the picture."}</span><span class="row-btns">${waiting.length?`<button type="button" class="ghost sm" data-next="nudge">Nudge</button>`:""}<button type="button" data-next="invite">${partner?"Send the link":waiting.length?"Invite more":"Invite people"}</button></span></div>`);
@@ -2904,7 +2905,7 @@ function paintNext(){
     e.preventDefault();
     const n=$("addRateName").value.trim().slice(0,40); if(!n){$("addRateName").focus();return}
     const hit=members().find(m=>m.name.trim().toLowerCase()===n.toLowerCase());
-    if(hit){if(hit.id===me){famErr("That's you. Tap Rate myself instead.");return}startReview(hit.id);return}
+    if(hit){if(hit.id===me){famErr("That's you. Tap Review myself on your row instead.");return}startReview(hit.id);return}
     try{const id=rid(10), next=[...members(),{id,name:n,type:crew.type?crewMemberType():"family"}];await updateDoc(doc(db,"crews",crewId),{members:next});crew={...crew,members:next};$("addRateName").value="";famErr("");startReview(id);toast(`${n} is added. Rate them, then send them the link so they can join in.`,5000)}
     catch(x){famErr(errText(x))}
   });
