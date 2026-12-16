@@ -420,6 +420,7 @@ function render(){
   /* Highlight the question set whose wheel is showing, including your own review ("me" uses the family wheel). */
   {const as=window.__crewSet||activeSet();[["who-family","life"],["who-mate","mates"],["who-partner","partner"]].forEach(([id,set])=>{const r=$m(id);if(r&&r.parentElement)r.parentElement.classList.toggle("on",set===as)})}
   CATS.forEach(syncTop);
+  {const sb=$m("shareReview"),as=window.__crewSet||activeSet(),t=as==="mates"?"Share Mate Review":as==="partner"?"Share Couple Check-in":"Share Family Review";if(sb&&sb.textContent!==t)sb.textContent=t}
   paintEndInvite();
   useSet(activeSet());
   const hk=reviewKind();

@@ -1467,6 +1467,7 @@ function selfScoreOf(id){const by=(boardById&&boardById[id]&&boardById[id].by)||
 function inviteText(kind){
   const nm=me?memberName(me):"Someone", T=crewTypeOf(crew&&crew.type), so=me?selfScoreOf(me):null;
   if(kind==="nudge") return T==="partner"?`Just a reminder: I'm waiting on your side of our Couple Check-in 💕 It takes about 5 minutes:`:`Just a reminder: ${nm} is waiting on your rating 🙂 It takes about 5 minutes:`;
+  if(kind==="share") return T==="partner"?`${nm} wants to do a Couple Check-in for 2026 💕 Add your side (about 5 minutes) and we'll see how we compare:`:`${nm} wants to know how they've gone this year. Rate ${nm} in about 5 minutes, then rate yourself and see how you compare.\nFeedback is a GIFT 🎁`;
   if(T==="partner") return `${nm} just did our Couple Check-in for 2026 💕 Add your side (about 5 minutes) and we'll see how we compare:`;
   /* Just rated someone else: the invite leads with the grade you gave them. */
   const an=g=>/^[AE]/.test(g)?"an":"a";
@@ -1522,6 +1523,42 @@ async function copyLink(){
   toast(ok?"Link copied. Paste it into a text, WhatsApp or email.":v,ok?3500:9000);
   if(ok) recordShare("invite");
 }
+/* Share Family / Mate Review / Couple Check-in (top of the page). In a crew: send its invite link.
+   Not in a crew yet: set up a crew of the type on screen with just you in it, then send its invite link,
+   so whoever opens it can rate you and each other. */
+async function shareReviewTop(){
+  const btn=$("shareReview"); if(!btn||btn.disabled) return;
+  if(crew){shareLink("share");return}
+  const myN=$("myName")?$("myName").value.trim().slice(0,40):"";
+  if(!myN){toast("Type your name first, so people know who the link is from.",4500);const f=$("myName");if(f){f.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"center"});setTimeout(()=>f.focus({preventScroll:true}),300)}return}
+  if(!db){toast("Sharing isn't connected yet. Try again in a moment.");return}
+  btn.disabled=true;
+  try{
+    if(!auth.currentUser) await withTimeout(signInAnonymously(auth),15000,"Getting ready");
+    user=auth.currentUser;
+    const as=activeSet(), type=as==="mates"?"mates":as==="partner"?"partner":"family", mt=CREW_TYPES[type].member;
+    const id=rid(10), myId=rid(10), joinCode=rid(8);
+    const name=type==="partner"?`${myN}'s Check-in`:`${myN}'s ${GROUP_WORD[type]}`;
+    await setDoc(doc(db,"crews",id),{name,type,quick:true,showBoard:true,ownerUid:user.uid,ownerEmail:user.email||"",adminUids:[user.uid],joinCode,members:[{id:myId,name:myN,type:mt}],createdAt:Date.now()});
+    try{await claimMember(id,myId,"")}catch(x){console.warn("claim",x)}
+    try{await rememberCrew(id,name)}catch(x){console.warn("remember",x)}
+    try{localStorage.setItem("rmy-last-type",{family:"family",mates:"mate",partner:"partner"}[type])}catch(e){}
+    afterOpen={id:myId,fresh:false,quiet:true};
+    openCrew(id);
+    const link=`${location.origin}${REVIEW_PATH}?crew=${id}&code=${joinCode}&from=${encodeURIComponent(myId)}`;
+    const text=type==="partner"?`${myN} wants to do a Couple Check-in for 2026 💕 Add your side (about 5 minutes) and we'll see how we compare:`:`${myN} wants to know how they've gone this year. Rate ${myN} in about 5 minutes, then rate yourself and see how you compare.\nFeedback is a GIFT 🎁`;
+    recordShare("invite");
+    if(navigator.share){
+      try{await navigator.share({text:`${text}\n${link}`});return}
+      catch(x){if(x&&x.name==="AbortError"){toast(`Your ${CREW_TYPES[type].crew} is set up. Tap Share again whenever you're ready.`,5000);return}
+        toast(`Your ${CREW_TYPES[type].crew} is set up. Tap Share again to send the link.`,6000);return}
+    }
+    const u=`https://wa.me/?text=${encodeURIComponent(`${text}\n${link}`)}`;
+    if(!window.open(u,"_blank")) location.href=u;
+  }catch(x){toast(`Couldn't set up sharing: ${errText(x)}`,6000)}
+  finally{btn.disabled=false}
+}
+{const sb=$("shareReview");if(sb)sb.addEventListener("click",shareReviewTop)}
 /* Make a small group from the review just done: you, plus the person you rated (if it wasn't you). */
 /* No crew yet: saving sets up your crew of this type. The review on screen goes in first, then any other
    reviews of the same type kept on this device (people you rated before) are added and saved too. */
