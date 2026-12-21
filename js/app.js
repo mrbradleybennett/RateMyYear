@@ -519,7 +519,7 @@ async function makeCard(){
   // header
   const w=words(), poss=w.poss;
   x.fillStyle=PAL.gold;x.font=`700 24px ${FM}`;x.textBaseline="alphabetic";x.fillText(("RATE MY YEAR · 2026 · "+KIND_LABEL[reviewKind()]).toUpperCase(),80,100);
-  x.fillStyle="#fff";x.font=`64px ${FD}`;x.font=`${cardTitle().length>22?48:58}px ${FD}`;x.fillText(fit(cardTitle(),690),80,180);
+  x.fillStyle="#fff";{let fs=58;x.font=`${fs}px ${FD}`;while(fs>34&&x.measureText(cardTitle()).width>690){fs-=2;x.font=`${fs}px ${FD}`}}x.fillText(fit(cardTitle(),690),80,180);
   x.font=`500 30px ${FB}`;x.fillText(fit(G?VERDICTS[G[0]]:"Not enough answers yet.",700),80,232);
   const V=window.__views, vline=V&&V.self!=null&&V.crew!=null?`Self ${grade(V.self)} ${V.self.toFixed(1)} · Crew ${grade(V.crew)} ${V.crew.toFixed(1)}`:"";
   x.font=`500 26px ${FM}`;x.globalAlpha=.85;x.fillText(G?(vline||`Overall ${G} · ${avg.toFixed(1)} / 10`):"",80,280);x.globalAlpha=1;
